@@ -36,7 +36,7 @@ function useMap(on){active=on;const src=on?M:G.test;
  G.scene.traverse(o=>{if(o.material&&o.material===Modes.glow)o.visible=!on;});G.renderer.shadowMap.needsUpdate=true;}
 // loot
 const flat=c=>new THREE.MeshBasicMaterial({color:c}),ringGeo=new THREE.TorusGeometry(.55,.04,6,24);
-function item(type,x,z){const g=new THREE.Group();g.position.set(x,.55,z);const spin=new THREE.Group();g.add(spin);const rar=type==='band'?0:[0,0,0,0,1,1,1,2,2,3,3,4][Math.random()*12|0];
+function item(type,x,z,r){const g=new THREE.Group();g.position.set(x,.55,z);const spin=new THREE.Group();g.add(spin);const rar=r===undefined?(type==='band'?0:[0,0,0,0,1,1,1,2,2,3,3,4][Math.random()*12|0]):r;
  if(type==='band'){spin.add(new THREE.Mesh(new THREE.BoxGeometry(.55,.38,.22),flat(0xf4f4f4)));for(const[w,h]of[[.26,.08],[.08,.26]])spin.add(new THREE.Mesh(new THREE.BoxGeometry(w,h,.25),flat(0xe0222a)));}
  else if(type==='shield'){spin.add(new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.4,10),flat(0x35c8ff)),new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.14,8).translate(0,.26,0),flat(0xffffff)));}
  else{const gun=gunModel(type).children[0];if(type==='silenced')gun.scale.setScalar(2);gun.rotation.y=Math.PI/2;spin.add(gun);}
