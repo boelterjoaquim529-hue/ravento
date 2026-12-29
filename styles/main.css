@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;fon
 #menu{position:absolute;inset:0;background:url(../assets/textures/bg.jpg) center/cover #2a1a22;font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase}
 #menu button{font:inherit;color:#fff;border:0;padding:0;cursor:pointer;position:absolute}#menu svg{width:1.3em;height:1.3em;flex:none}
 #settings{display:none}#menu.set #settings,#home,#settings{position:absolute;inset:0}#menu.set #settings{display:block;backdrop-filter:blur(5px);background:#0006}#menu.set #home{display:none}
-#logo{position:absolute;right:5%;top:5%;font-size:15em;line-height:1;text-shadow:0 .03em .1em #000;color:#ff0000}#logo span{color:#ff0000}
+#logo{position:absolute;right:5%;top:5%;font-size:15em;line-height:1;text-shadow:0 .03em .1em #000;color:#e3101a}#logo span{color:#e3101a}
 #msg{position:absolute;left:5%;top:24%;font-size:8em;text-shadow:0 0 .2em #000}
 #play,#open{left:5%;width:30%;display:flex;align-items:center;justify-content:center;gap:.8em;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
 #play{top:41%;height:12%;background:#d9121b;font-size:1em}#play span{font-size:6.5em}#play svg{width:6em;height:6em}
@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;fon
 #menu:not(.pause) #open::before{content:"";position:absolute;inset:.9em;z-index:-1;background:#0787e8;clip-path:polygon(1.5% 6%,100% 0,97.5% 100%,0 90%)}
 #menu:not(.pause) #open span,#menu:not(.pause) #open svg{rotate:-2deg}
 /* tema azul; amarelo só no botão de jogar */
-#logo span{color:#ff0000}.sl s{background:#12a8ff}
+#logo span{color:#e3101a}.sl s{background:#12a8ff}
 #menu #back{background:#12c8ff;z-index:0;clip-path:polygon(0 0,100% 7%,96% 96%,1% 100%);font-style:italic;rotate:0deg}
 #menu #back::before{content:"";position:absolute;inset:.18em;z-index:-1;background:#0787e8;clip-path:polygon(1.5% 7%,100% 0,96% 100%,0 90%)}
 #menu.pause #play{background:#f6ff12;color:#111}
@@ -199,6 +199,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;fon
 #app #hud #inv{gap:5px}#app #hud #inv button{width:46px;height:46px;padding:2px;position:relative;transform:none;border:2px solid #ffffff55;border-radius:3px;background:#0b151c66}
 #app #hud #inv button.on{border-color:#fff;transform:translateY(-6px)}#inv button span{transform:none}#inv button img,#inv button svg{width:40px;height:26px;opacity:1;display:block;margin:auto;object-fit:contain}#inv button em{display:block;font-size:10px}
 #app #hud #hp{bottom:64px}#app #hud #am{bottom:64px}
+#inv button.dragging{opacity:.45;background:#222!important}
+#dragghost{position:fixed!important;pointer-events:none;z-index:1000;width:70px;height:70px;display:grid;place-items:center;background:#fff;border-radius:6px;filter:drop-shadow(0 0 14px #000);transform:translate(-50%,-50%);display:none}
 
 /* pegar item, uso e telas de vitória */
 #pick{position:absolute;pointer-events:auto;left:56%;top:58%;font:400 17px Anton,sans-serif;font-style:italic;color:#fff;background:linear-gradient(#22b2ff,#0d86e8);border:2px solid #fff;padding:8px 16px;transform:skewX(-9deg);text-transform:uppercase}#pick[hidden],#use[hidden],#win[hidden],#win [hidden]{display:none}

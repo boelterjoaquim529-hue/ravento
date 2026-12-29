@@ -8,8 +8,20 @@ lmg:'M2 13h20v-3h24v3l16-1v10l-14-2h-4l4 11h-7l-5-10h-3v10H20V21h-8l-5 8H5l4-10H
 rajada:'M4 13h16v-4h6V5h14v4h-4v3h14l12-2v12l-13-3h-9l-2 13h-7l1-13h-7l-6 6H9l5-9H4z'};
 let last='';const base=window.GunIcon;
 window.GunIcon=id=>P[id]?`<svg viewBox="0 0 64 36" fill="#fff"><path d="${P[id]}"/></svg>`:base(id);
-window.Slots=()=>{const inv=$('inv'),l=Weapons.list,state=Weapons.i+l.map(w=>w.id+w.ammo+(w.r||0)).join();if(state===last&&inv.children.length===5)return;last=state;
- while(inv.children.length<5){const b=document.createElement('button'),n=inv.children.length;b.onpointerdown=e=>{e.preventDefault();if(G.playing&&!HUD.editing)Weapons.swap(n);};inv.append(b);}
- [...inv.children].forEach((b,n)=>{const w=l[n];b.innerHTML=w?`<span>${GunIcon(w.id)}<em>${w.ammo}</em></span>`:'';b.setAttribute('aria-label',w?w.name:'Vazio');b.className=n===Weapons.i?'on':'';
-  b.style.background=w&&window.RAR?'linear-gradient(#0b151c55,#'+RAR[w.r||0][1].toString(16).padStart(6,'0')+'dd)':'';});};
+let drag=null,ghost=null;
+function ghostEl(){if(!ghost){ghost=document.createElement('div');ghost.id='dragghost';document.body.appendChild(ghost);}return ghost;}
+function endDrag(){drag=null;if(ghost)ghost.style.display='none';const b=inv.querySelector('.dragging');if(b)b.classList.remove('dragging');}
+const inv=$('inv');
+function rects(){return [...inv.children].map(b=>b.getBoundingClientRect());}
+function slotAt(x,y){const rs=rects();for(let i=0;i<rs.length;i++){const r=rs[i];if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom)return i;}return -1;}
+function swapSlots(a,b){const list=Weapons.list;const tmp=list[a];list[a]=list[b];list[b]=tmp;if(Weapons.i===a)Weapons.i=b;else if(Weapons.i===b)Weapons.i=a;Weapons.swap(Weapons.i);Slots();G.sound(600,.1,.3);}
+function dropItem(from){const list=Weapons.list,w=list[from];if(!w)return;const SM=window.SurvivalMap;if(SM&&SM.item)SM.item(w.id,Player.pos.x,Player.pos.z,w.r||0);list.splice(from,1);if(Weapons.i>from)Weapons.i--;if(Weapons.i>=list.length)Weapons.i=Math.max(0,list.length-1);if(list.length)Weapons.swap(Weapons.i);Slots();G.sound(1100,.2,.4);}
+window.Slots=()=>{const l=Weapons.list,state=Weapons.i+l.map(w=>w.id+w.ammo+(w.r||0)).join();if(state===last&&inv.children.length===5)return;last=state;
+while(inv.children.length<5){const b=document.createElement('button'),n=inv.children.length;b.onpointerdown=e=>{e.preventDefault();if(!G.playing||HUD.editing)return;const w=l[n];if(!w)return;drag={from:n,w,el:b,sx:e.clientX,sy:e.clientY,moved:false};b.classList.add('dragging');};inv.append(b);}
+[...inv.children].forEach((b,n)=>{const w=l[n];b.innerHTML=w?`<span>${GunIcon(w.id)}<em>${w.ammo}</em></span>`:'';b.setAttribute('aria-label',w?w.name:'Vazio');b.className=n===Weapons.i?'on':'';b.classList.toggle('dragging',drag&&drag.from===n);
+b.style.background=w&&window.RAR?'linear-gradient(#0b151c55,#'+RAR[w.r||0][1].toString(16).padStart(6,'0')+'dd)':'';});};
+addEventListener('pointermove',e=>{if(!drag)return;const g=ghostEl();g.style.display='grid';g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';const w=drag.w;g.innerHTML=w?`<span>${GunIcon(w.id)}<em>${w.ammo}</em></span><div style="position:absolute;bottom:2px;right:2px;font:700 10px system-ui;color:#fff;text-shadow:0 0 4px #000">${RAR?RAR[w.r||0][0]:''}</div>`:'';
+if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10)drag.moved=true;});
+addEventListener('pointerup',e=>{if(!drag)return;const to=slotAt(e.clientX,e.clientY);if(drag.moved){if(to>=0&&to!==drag.from)swapSlots(drag.from,to);else if(to<0)dropItem(drag.from);}else if(G.playing&&!HUD.editing)Weapons.swap(drag.from);endDrag();});
+addEventListener('pointercancel',endDrag);
 })();

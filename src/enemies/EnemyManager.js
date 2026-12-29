@@ -21,7 +21,9 @@ const Enemies={wave:0,wait:3,path:0,N:64,
   G.scene.add(g);G.targets.push(e);},
  damage(e,n,head,boom){if(e.prop)return Modes.damage(e,n);if(e.dead)return;Modes.hits++;if(e.type==='dummy')Modes.note((head?'Cabeça: ':'Dano: ')+Math.round(n));
   const mk=$('hit');mk.style.color=e.hp<=n?'#ff2a2a':head?'#ffd21a':'#fff';mk.textContent=head?'✦':'✕';if(head)G.sound(2800,.1,.5);e.hp-=n;e.flash=.15;$('hit').style.opacity=1;G.sound(1800,.05,.3);
-  if(e.hp<=0){e.dead=1.2;if(e.type!=='dummy')G.kills++;Modes.kill(e,head,boom);}},
+  if(e.hp<=0){e.dead=1.2;if(e.type!=='dummy'){G.kills++;Modes.kill(e,head,boom);dropLoot(e);}},
+  // solta o equipamento do inimigo no chão ao morrer
+  dropLoot(e){const SM=window.SurvivalMap;if(!SM||!SM.item)return;const p=e.group.position;const guns=['ak47','silenced','smg','shot','sniper','deagle','lmg','rajada'];let type=e.w||guns[Math.random()*guns.length|0],r=e.r||0;if(Math.random()<.3){type='band';r=0;}SM.item(type,p.x,p.z,r);}},
  hurt(n){if(!G.playing)return;if(!G.cfg.god){const a=Math.min(Player.shield||0,n);Player.shield-=a;Player.hp-=n-a;}this.since=0;this.red=1;G.sound(150,.2,.6);
   if(Player.hp<=0){Player.hp=0;if(Modes.die())end('Você caiu');}},
  // caixa de acerto do jogador: encolhe ao agachar

@@ -31,11 +31,29 @@ const spawn=Enemies.spawn;Enemies.spawn=function(t){spawn.call(this,t);const e=G
 const heli=new THREE.Group(),part=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(B(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);heli.add(m);return m;};
 part(2.4,1.8,4.6,0,0,0,0x2c6fd6);part(.5,.5,4,0,.4,4,0x2c6fd6);part(.15,1.5,.8,0,1,5.8,0xf6c21a);const rotor=part(10,.08,.4,0,1.2,0,0x17191d);part(2,.5,.1,0,.2,-2.33,0x9fe8ff);
 heli.visible=false;G.scene.add(heli);
+// zona de tempestade (estilo Fortnite): fecha em alvos do minimapa, causa dano fora dela e pausa entre fechamentos
+const stormMesh=new THREE.Mesh(new THREE.RingGeometry(.9,1.2,64),new THREE.MeshBasicMaterial({color:0x8a00ff,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}));
+stormMesh.rotation.x=-Math.PI/2;stormMesh.position.y=.06;stormMesh.visible=false;G.scene.add(stormMesh);
+const Storm={cx:0,cz:0,r:110,tr:110,tcx:0,tcz:0,phase:'wait',t:30,dmg:1,stage:0,
+ stages:[{r:100,wait:20,shrink:16,dmg:1},{r:65,wait:16,shrink:14,dmg:2},{r:40,wait:12,shrink:12,dmg:4},{r:20,wait:10,shrink:8,dmg:8}],
+ init(){Storm.cx=0;Storm.cz=0;Storm.r=110;Storm.tr=110;Storm.tcx=0;Storm.tcz=0;Storm.stage=0;Storm.dmg=1;Storm.phase='wait';Storm.t=30;stormMesh.visible=SurvivalMap.active;},
+ update(dt){
+   if(!SurvivalMap.active)return;
+   if(state!==null){stormMesh.visible=false;return;}
+   stormMesh.visible=true;stormMesh.position.set(Storm.cx,.06,Storm.cz);stormMesh.scale.setScalar(Storm.r);
+   Storm.t-=dt;
+   if(Storm.phase==='wait'){if(Storm.t<=0)beginShrink();}
+   else{const s=Storm.stages[Storm.stage];const k=1-Math.max(0,Storm.t/s.shrink);
+    Storm.cx=(1-k)*Storm.cx+k*Storm.tcx;Storm.cz=(1-k)*Storm.cz+k*Storm.tcz;Storm.r=(1-k)*Storm.r+k*Storm.tr;
+    if(Storm.t<=0){Storm.cx=Storm.tcx;Storm.cz=Storm.tcz;Storm.r=Storm.tr;Storm.stage=Math.min(Storm.stage+1,Storm.stages.length-1);Storm.phase='wait';Storm.t=Storm.stages[Storm.stage].wait;}}
+   const d=Math.hypot(Player.pos.x-Storm.cx,Player.pos.z-Storm.cz);if(d>Storm.r)Enemies.hurt(Storm.dmg*dt);}
+};
+function beginShrink(){const s=Storm.stages[Storm.stage];Storm.tr=s.r;Storm.dmg=s.dmg;const a=Math.random()*6.283,dist=(Storm.r-s.r)*.5+Math.random()*(Storm.r-s.r)*.5;Storm.tcx=Storm.cx+Math.cos(a)*dist;Storm.tcz=Storm.cz+Math.sin(a)*dist;Storm.phase='shrink';Storm.t=s.shrink;}
 let state=null,t=0,spawned=false;
 $('hud').insertAdjacentHTML('beforeend','<button id="jump2" hidden>SALTAR</button>');
 const jump=()=>{if(state!=='heli'||!G.playing)return;state='fall';$('jump2').hidden=true;Player.vel.set(0,0,0);Modes.note('Guie a queda com o joystick');};
 $('jump2').onpointerdown=e=>{e.preventDefault();jump();};addEventListener('keydown',e=>{if(e.code==='Space')jump();});
-const start=Modes.start;Modes.start=function(){start.call(this);const on=SurvivalMap.active;state=on?'heli':null;t=0;spawned=false;heli.visible=on;$('jump2').hidden=!on;if(on){Player.yaw=-Math.PI/2;Player.pitch=-.35;}};
+const start=Modes.start;Modes.start=function(){Storm.init();start.call(this);const on=SurvivalMap.active;state=on?'heli':null;t=0;spawned=false;heli.visible=on;$('jump2').hidden=!on;if(on){Player.yaw=-Math.PI/2;Player.pitch=-.35;}};
 const move=Player.update;Player.update=function(dt){
  if(!SurvivalMap.active)state=null;
  if(state==='heli'){t+=dt;const x=-55+t*11;heli.position.set(x,44,-5);this.pos.set(x-7,41,-5);this.vel.set(0,0,0);this.speed=0;if(x>50)jump();return;}
@@ -44,7 +62,7 @@ const move=Player.update;Player.update=function(dt){
  move.call(this,dt);};
 const fire=Weapons.fire;Weapons.fire=function(){if(!state)fire.call(this);};
 const tick=Modes.tick;Modes.tick=function(dt){if(!SurvivalMap.active)return tick.call(this,dt);
- this.freeze=state?1:0;rotor.rotation.y+=dt*25;if(heli.visible){if(state!=='heli'){heli.position.x+=dt*11;if(heli.position.x>90)heli.visible=false;}}
+ Storm.update(dt);this.freeze=state?1:0;rotor.rotation.y+=dt*25;if(heli.visible){if(state!=='heli'){heli.position.x+=dt*11;if(heli.position.x>90)heli.visible=false;}}
  if(!spawned){spawned=true;for(let i=0;i<29;i++)Enemies.spawn('bot');}
  else if(!G.targets.length){end('Vitória Royale!');return true;}
  Enemies.wave=1+(G.kills/2|0);return false;};
@@ -54,7 +72,7 @@ $('app').insertAdjacentHTML('beforeend',`<div id="mapa" hidden><header><button d
 const box=$('mapa'),cv=box.querySelector('canvas'),ul=box.querySelector('ul'),view={x:0,z:0,k:1};
 function draw(){const c=cv.getContext('2d'),half=SurvivalMap.active?66:34,k=900/(half*2)*view.k;c.clearRect(0,0,900,900);c.save();c.translate(450,450);c.scale(k,k);c.translate(-view.x,-view.z);
  const rect=(x,z,w,d,f)=>{c.fillStyle=f;c.fillRect(x-w/2,z-d/2,w,d);};
- if(SurvivalMap.active){rect(0,0,134,134,'#e9d59a');rect(0,0,124,124,'#6cbf4f');rect(30,0,9,124,'#2aa7f0');rect(0,8,120,4,'#c9a36b');rect(-8,0,4,120,'#c9a36b');for(const z of[-30,8,40])rect(30,z,12,5,'#8a5a32');}else rect(0,0,64,64,'#66717a');
+ if(SurvivalMap.active){rect(0,0,134,134,'#e9d59a');rect(0,0,124,124,'#6cbf4f');rect(30,0,9,124,'#2aa7f0');rect(0,8,120,4,'#c9a36b');rect(-8,0,4,120,'#c9a36b');for(const z of[-30,8,40])rect(30,z,12,5,'#8a5a32');c.strokeStyle='#8a00ff';c.lineWidth=1.4;c.beginPath();c.arc(Storm.cx,Storm.cz,Storm.r,0,Math.PI*2);c.stroke();c.fillStyle='rgba(138,0,255,.15)';c.fill();}else rect(0,0,64,64,'#66717a');
  for(const b of G.colliders){const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(b.max.y<.7||w>100||d>100)continue;rect(b.min.x+w/2,b.min.z+d/2,w,d,w<.8&&d<.8?'#2f7d38':'#f4ead2');
   if(w<.8&&d<.8){c.beginPath();c.arc(b.min.x+w/2,b.min.z+d/2,1.6,0,7);c.fill();}}
  c.translate(Player.pos.x,Player.pos.z);c.rotate(-Player.yaw);c.fillStyle='#fff';c.strokeStyle='#06204a';c.lineWidth=.6;c.beginPath();c.moveTo(0,-3);c.lineTo(2,2);c.lineTo(0,1);c.lineTo(-2,2);c.closePath();c.fill();c.stroke();c.restore();}
