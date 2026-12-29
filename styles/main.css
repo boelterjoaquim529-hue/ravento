@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;fon
 #menu{position:absolute;inset:0;background:url(../assets/textures/bg.jpg) center/cover #2a1a22;font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase}
 #menu button{font:inherit;color:#fff;border:0;padding:0;cursor:pointer;position:absolute}#menu svg{width:1.3em;height:1.3em;flex:none}
 #settings{display:none}#menu.set #settings,#home,#settings{position:absolute;inset:0}#menu.set #settings{display:block;backdrop-filter:blur(5px);background:#0006}#menu.set #home{display:none}
-#logo{position:absolute;right:5%;top:5%;font-size:15em;line-height:1;text-shadow:0 .03em .1em #000}#logo span{color:#ff6b6b}
+#logo{position:absolute;right:5%;top:5%;font-size:15em;line-height:1;text-shadow:0 .03em .1em #000}#logo span{color:#4ecdc4}
 #msg{position:absolute;left:5%;top:24%;font-size:8em;text-shadow:0 0 .2em #000}
 #play,#open{left:5%;width:30%;display:flex;align-items:center;justify-content:center;gap:.8em;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
 #play{top:41%;height:12%;background:#d9121b;font-size:1em}#play span{font-size:6.5em}#play svg{width:6em;height:6em}
