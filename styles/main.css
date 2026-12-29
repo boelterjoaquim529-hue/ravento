@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;fon
 #menu{position:absolute;inset:0;background:url(../assets/textures/bg.jpg) center/cover #2a1a22;font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase}
 #menu button{font:inherit;color:#fff;border:0;padding:0;cursor:pointer;position:absolute}#menu svg{width:1.3em;height:1.3em;flex:none}
 #settings{display:none}#menu.set #settings,#home,#settings{position:absolute;inset:0}#menu.set #settings{display:block;backdrop-filter:blur(5px);background:#0006}#menu.set #home{display:none}
-#logo{position:absolute;right:5%;top:5%;font-size:15em;line-height:1;text-shadow:0 .03em .1em #000;color:#4ecdc4}#logo span{color:#4ecdc4}
+#logo{position:absolute;right:5%;top:5%;font-size:15em;line-height:1;text-shadow:0 .03em .1em #000;color:#ff0000}#logo span{color:#ff0000}
 #msg{position:absolute;left:5%;top:24%;font-size:8em;text-shadow:0 0 .2em #000}
 #play,#open{left:5%;width:30%;display:flex;align-items:center;justify-content:center;gap:.8em;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
 #play{top:41%;height:12%;background:#d9121b;font-size:1em}#play span{font-size:6.5em}#play svg{width:6em;height:6em}
@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;fon
 #menu:not(.pause) #open::before{content:"";position:absolute;inset:.9em;z-index:-1;background:#0787e8;clip-path:polygon(1.5% 6%,100% 0,97.5% 100%,0 90%)}
 #menu:not(.pause) #open span,#menu:not(.pause) #open svg{rotate:-2deg}
 /* tema azul; amarelo só no botão de jogar */
-#logo span{color:#12c8ff}.sl s{background:#12a8ff}
+#logo span{color:#ff0000}.sl s{background:#12a8ff}
 #menu #back{background:#12c8ff;z-index:0;clip-path:polygon(0 0,100% 7%,96% 96%,1% 100%);font-style:italic;rotate:0deg}
 #menu #back::before{content:"";position:absolute;inset:.18em;z-index:-1;background:#0787e8;clip-path:polygon(1.5% 7%,100% 0,96% 100%,0 90%)}
 #menu.pause #play{background:#f6ff12;color:#111}
