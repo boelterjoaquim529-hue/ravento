@@ -32,11 +32,11 @@ const heli=new THREE.Group(),part=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(B(w,h
 part(2.4,1.8,4.6,0,0,0,0x2c6fd6);part(.5,.5,4,0,.4,4,0x2c6fd6);part(.15,1.5,.8,0,1,5.8,0xf6c21a);const rotor=part(10,.08,.4,0,1.2,0,0x17191d);part(2,.5,.1,0,.2,-2.33,0x9fe8ff);
 heli.visible=false;G.scene.add(heli);
 // zona de tempestade (estilo Fortnite): fecha em alvos do minimapa, causa dano fora dela e pausa entre fechamentos
-const stormMesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,18,64),new THREE.MeshBasicMaterial({color:0x8a00ff,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));
-stormMesh.position.y=9;stormMesh.visible=false;G.scene.add(stormMesh);
-const Storm={cx:0,cz:0,r:110,tr:110,tcx:0,tcz:0,phase:'wait',t:30,dmg:1,stage:0,
- stages:[{r:100,wait:20,shrink:16,dmg:1},{r:65,wait:16,shrink:14,dmg:2},{r:40,wait:12,shrink:12,dmg:4},{r:20,wait:10,shrink:8,dmg:8}],
- init(){Storm.cx=0;Storm.cz=0;Storm.r=110;Storm.tr=110;Storm.tcx=0;Storm.tcz=0;Storm.stage=0;Storm.dmg=1;Storm.tick=0;Storm.phase='wait';Storm.t=30;stormMesh.visible=SurvivalMap.active;},
+const stormMesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,22,64),new THREE.MeshBasicMaterial({color:0x8a00ff,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));
+stormMesh.position.y=11;stormMesh.visible=false;G.scene.add(stormMesh);
+const Storm={cx:0,cz:0,r:170,tr:170,tcx:0,tcz:0,phase:'wait',t:30,dmg:1,stage:0,
+ stages:[{r:150,wait:20,shrink:20,dmg:1},{r:100,wait:16,shrink:18,dmg:2},{r:60,wait:12,shrink:14,dmg:4},{r:30,wait:10,shrink:10,dmg:8}],
+ init(){Storm.cx=0;Storm.cz=0;Storm.r=170;Storm.tr=170;Storm.tcx=0;Storm.tcz=0;Storm.stage=0;Storm.dmg=1;Storm.tick=0;Storm.phase='wait';Storm.t=30;stormMesh.visible=SurvivalMap.active;},
  update(dt){
    if(!SurvivalMap.active)return;
    if(state!==null){stormMesh.visible=false;return;}
@@ -75,7 +75,7 @@ $('app').insertAdjacentHTML('beforeend',`<div id="mapa" hidden><header><button d
 const box=$('mapa'),cv=box.querySelector('canvas'),ul=box.querySelector('ul'),view={x:0,z:0,k:1};
 function draw(){const c=cv.getContext('2d'),half=SurvivalMap.active?66:34,k=900/(half*2)*view.k;c.clearRect(0,0,900,900);c.save();c.translate(450,450);c.scale(k,k);c.translate(-view.x,-view.z);
  const rect=(x,z,w,d,f)=>{c.fillStyle=f;c.fillRect(x-w/2,z-d/2,w,d);};
- if(SurvivalMap.active){rect(0,0,134,134,'#e9d59a');rect(0,0,124,124,'#6cbf4f');rect(30,0,9,124,'#2aa7f0');rect(0,8,120,4,'#c9a36b');rect(-8,0,4,120,'#c9a36b');for(const z of[-30,8,40])rect(30,z,12,5,'#8a5a32');c.strokeStyle='#8a00ff';c.lineWidth=1.4;c.beginPath();c.arc(Storm.cx,Storm.cz,Storm.r,0,Math.PI*2);c.stroke();c.beginPath();c.rect(-67,-67,134,134);c.arc(Storm.cx,Storm.cz,Storm.r,0,Math.PI*2);c.fillStyle='rgba(138,0,255,.3)';c.fill('evenodd');}else rect(0,0,64,64,'#66717a');
+ if(SurvivalMap.active){rect(0,0,160,160,'#e9d59a');rect(0,0,150,150,'#6cbf4f');rect(30,0,9,150,'#2aa7f0');rect(0,8,140,4,'#c9a36b');rect(-8,0,4,140,'#c9a36b');for(const z of[-40,10,50])rect(30,z,12,6,'#8a5a32');c.strokeStyle='#8a00ff';c.lineWidth=1.4;c.beginPath();c.arc(Storm.cx,Storm.cz,Storm.r,0,Math.PI*2);c.stroke();c.beginPath();c.rect(-80,-80,160,160);c.arc(Storm.cx,Storm.cz,Storm.r,0,Math.PI*2);c.fillStyle='rgba(138,0,255,.3)';c.fill('evenodd');}else rect(0,0,80,80,'#66717a');
  for(const b of G.colliders){const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(b.max.y<.7||w>100||d>100)continue;rect(b.min.x+w/2,b.min.z+d/2,w,d,w<.8&&d<.8?'#2f7d38':'#f4ead2');
   if(w<.8&&d<.8){c.beginPath();c.arc(b.min.x+w/2,b.min.z+d/2,1.6,0,7);c.fill();}}
  c.translate(Player.pos.x,Player.pos.z);c.rotate(-Player.yaw);c.fillStyle='#fff';c.strokeStyle='#06204a';c.lineWidth=.6;c.beginPath();c.moveTo(0,-3);c.lineTo(2,2);c.lineTo(0,1);c.lineTo(-2,2);c.closePath();c.fill();c.stroke();c.restore();}
@@ -94,7 +94,7 @@ const pts=new Map(),zoom=f=>{view.k=Math.max(1,Math.min(5,view.k*f));draw();};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,HUD.pt(e));};
 cv.onpointermove=e=>{const old=pts.get(e.pointerId);if(!old)return;const p=HUD.pt(e),other=[...pts].find(([id])=>id!==e.pointerId)?.[1];pts.set(e.pointerId,p);
  if(other){zoom(Math.hypot(p.x-other.x,p.y-other.y)/(Math.hypot(old.x-other.x,old.y-other.y)||1));return;}
- const half=SurvivalMap.active?66:34,m=half*2/(cv.offsetWidth*view.k);view.x-=(p.x-old.x)*m;view.z-=(p.y-old.y)*m;draw();};
+ const half=SurvivalMap.active?95:34,m=half*2/(cv.offsetWidth*view.k);view.x-=(p.x-old.x)*m;view.z-=(p.y-old.y)*m;draw();};
 cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);cv.onwheel=e=>zoom(e.deltaY<0?1.2:.83);
 const sfx=document.createElement('div');sfx.id='stormfx';sfx.style.cssText='position:fixed;inset:0;background:rgba(106,0,255,.25);pointer-events:none;z-index:999;opacity:0;transition:opacity .4s';$('app').appendChild(sfx);
 window.Royale={storm:Storm,jump,open,get state(){return state}};

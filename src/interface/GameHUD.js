@@ -25,9 +25,9 @@ const HUD={rot:false,
   btn('rel',()=>Weapons.startReload());
   btn('swap',()=>Weapons.swap((Weapons.i+1)%Weapons.list.length));
   btn('pause',()=>{},()=>pause());},
- map(){const c=$('map').getContext('2d'),P=Player.pos,S=5;
+ map(){const c=$('map').getContext('2d'),P=Player.pos,S=3.2;
   c.fillStyle='#08202ed9';c.fillRect(0,0,208,208);c.save();c.translate(104,104);c.rotate(Player.yaw);c.scale(S,S);c.translate(-P.x,-P.z);
-  c.strokeStyle='#35c8ff26';c.lineWidth=.15;c.beginPath();for(let i=-32;i<=32;i+=8){c.moveTo(i,-32);c.lineTo(i,32);c.moveTo(-32,i);c.lineTo(32,i);}c.stroke();
+  c.strokeStyle='#35c8ff26';c.lineWidth=.15;c.beginPath();for(let i=-48;i<=48;i+=12){c.moveTo(i,-48);c.lineTo(i,48);c.moveTo(-48,i);c.lineTo(48,i);}c.stroke();
   c.fillStyle='#9fd4ea';c.strokeStyle='#e8faff';for(const b of G.colliders)if(b.max.y>.2){const w=b.max.x-b.min.x,d=b.max.z-b.min.z;c.fillRect(b.min.x,b.min.z,w,d);c.strokeRect(b.min.x,b.min.z,w,d);}
   const dot=(x,z,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,z,r,0,6.3);c.fill();};
   for(const o of Modes.props)if(o.r)dot(o.group.position.x,o.group.position.z,.8,'#ffa21f');
