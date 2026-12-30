@@ -7,6 +7,9 @@ const parts={};
 function put(geo,c,x,y,z,solid,ry=0){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.rotation.y=ry;m.updateMatrixWorld();(parts[c]??=[]).push(m);if(solid)M.solids.push(m);return m;}
 function box(x,y,z,w,h,d,c,solid=true){const m=put(new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,solid);if(solid)M.colliders.push(new THREE.Box3().setFromObject(m));}
 
+// ---------- chão base sólido (garante que ninguém caia) ----------
+box(0,-1,0,240,1,240,0x5fae4a,true);
+
 // ---------- água ao redor da ilha ----------
 const water=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshBasicMaterial({color:0x1f6fb2,transparent:true,opacity:.85}));
 water.rotation.x=-Math.PI/2;water.position.y=-1.02;G.scene.add(water);
