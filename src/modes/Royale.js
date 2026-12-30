@@ -66,7 +66,7 @@ const move=Player.update;Player.update=function(dt){
 const fire=Weapons.fire;Weapons.fire=function(){if(!state)fire.call(this);};
 const tick=Modes.tick;Modes.tick=function(dt){if(!SurvivalMap.active)return tick.call(this,dt);
  Storm.update(dt);this.freeze=state?1:0;rotor.rotation.y+=dt*25;if(heli.visible){if(state!=='heli'){heli.position.x+=dt*11;if(heli.position.x>90)heli.visible=false;}}
- if(!spawned){spawned=true;for(let i=0;i<29;i++)Enemies.spawn('bot');}
+ if(!spawned){spawned=true;for(let i=0;i<50;i++)Enemies.spawn('bot');}
  else if(!G.targets.length){end('Vitória Royale!');return true;}
  Enemies.wave=1+(G.kills/2|0);return false;};
 const label=Modes.label;Modes.label=function(){return SurvivalMap.active?`Restam ${G.targets.filter(e=>!e.dead).length+1} | Abates ${G.kills}`:label.call(this);};
