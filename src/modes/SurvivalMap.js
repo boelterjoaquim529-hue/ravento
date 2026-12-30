@@ -10,7 +10,7 @@ function box(x,y,z,w,h,d,c,solid=true){const m=put(new THREE.BoxGeometry(w,h,d),
 const water=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshBasicMaterial({color:0x1f6fb2,transparent:true,opacity:.85}));
 water.rotation.x=-Math.PI/2;water.position.y=-1.02;G.scene.add(water);
 
-// ---------- configuração da ilha (fora do carregador async para uso síncrono) ----------
+// ---------- configuração da ilha ----------
 const W=[0xf2d06b,0x6fc3df,0xf29a76,0xeae3d2],R=[0xc0392b,0x2c4f8c,0x6b3f8f,0x2f7d5a];
 const TOWNS=[[-55,-55],[-35,20],[20,-45],[50,15],[-20,50],[45,-35],[-50,10],[15,45]];
 function house(x,z,wall,roof){const s=x<0?1:-1,H=3.2;
@@ -20,68 +20,65 @@ function house(x,z,wall,roof){const s=x<0?1:-1,H=3.2;
  put(new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4).scale(6.4,2.4,5.6),roof,x,H+1.2,z,true);}
 function freeSpace(x,z){
  return Math.hypot(x,z)<110&&Math.abs(x)>10&&Math.abs(z)>10&&!TOWNS.some(([a,b])=>Math.hypot(x-a,z-b)<9);}
-
-// ---------- árvores procedurais ----------
 function tree(x,z){
  const h=2.2+Math.random()*1.4;
  box(x,0,z,.5,h,.5,0x5d4037,true);
  for(const[r,y,c]of[[1.7,h+.5,0x2e7d32],[1.3,h+1.4,0x4caf50],[.9,h+2.3,0x66bb6a]])put(new THREE.ConeGeometry(r,2,8),c,x,y+1,z,false);}
 
 // ---------- carregar mapa 3D da ilha (.glb) ----------
-let islandRoot=null;
-import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
- new GLTFLoader().load('modelos-3d/ravento_island.glb',gltf=>{
-  islandRoot=gltf.scene;
-  islandRoot.position.set(0,0,0);
-  islandRoot.scale.setScalar(1);
-  islandRoot.updateMatrixWorld();
-  G.scene.add(islandRoot);
-
-  // colher malhas do modelo para colisão
-  const collMeshes=[];
-  islandRoot.traverse(o=>{
-   if(o.isMesh){collMeshes.push(o);o.castShadow=true;o.receiveShadow=true;}
+let islandLoaded=false;
+function buildIsland(){
+ // casinhas (cidadezinhas espalhadas)
+ TOWNS.forEach(([x,z],i)=>house(x,z,W[i%4],R[(i*3)%4]));
+ // árvores procedurais em locais livres
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0,n=0;i<900&&n<60;i++){const x=rnd()*220-110,z=rnd()*220-110;if(!freeSpace(x,z))continue;n++;tree(x,z);}
+ // árvore jabuticaba (.glb) — alguns locais, não substitui todas
+ let jabModel=null;
+ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader:GLTFLoader2})=>{
+  new GLTFLoader2().load('modelos-3d/small-grafted-jabuticaba-tree/source/proprio__jaboticabeira-pequena.glb',gltf=>{
+   jabModel=gltf.scene;
+   const pos=[[-30,-35],[40,30],[-45,20],[15,-50],[-10,10]];
+   for(const[x,z]of pos){if(!freeSpace(x,z))continue;
+    const clone=jabModel.clone();clone.position.set(x,0,z);clone.scale.setScalar(.7);
+    clone.updateMatrixWorld();G.scene.add(clone);M.solids.push(clone);
+    M.colliders.push(new THREE.Box3().setFromObject(clone));}
   });
-  for(const m of collMeshes){
-   m.updateMatrixWorld();
-   M.solids.push(m);
-   M.colliders.push(new THREE.Box3().setFromObject(m));
-  }
-
-  // ---------- água nos rios/lagos (planos sobre o terreno) ----------
-  const waterMat=new THREE.MeshBasicMaterial({color:0x2aa7f0,transparent:true,opacity:.75});
-  const rioH=new THREE.Mesh(new THREE.PlaneGeometry(220,22),waterMat);rioH.rotation.x=-Math.PI/2;rioH.position.set(0,-1.005,0);G.scene.add(rioH);
-  const rioV=new THREE.Mesh(new THREE.PlaneGeometry(22,220),waterMat);rioV.rotation.x=-Math.PI/2;rioV.position.set(-14,-1.005,0);G.scene.add(rioV);
-  for(const[x,z]of[[-45,-45],[45,45],[-45,45],[45,-45],[0,50],[50,0],[-50,0],[0,-50]]){
-   const lk=new THREE.Mesh(new THREE.CircleGeometry(8,16),waterMat);lk.rotation.x=-Math.PI/2;lk.position.set(x,-1.004,z);G.scene.add(lk);
-  }
-
-  // ---------- casinhas (cidadezinhas espalhadas) ----------
-  TOWNS.forEach(([x,z],i)=>house(x,z,W[i%4],R[(i*3)%4]));
-
-  // ---------- árvores procedurais em locais livres ----------
-  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  for(let i=0,n=0;i<900&&n<60;i++){const x=rnd()*220-110,z=rnd()*220-110;if(!freeSpace(x,z))continue;n++;tree(x,z);}
-
-  // ---------- árvore jabuticaba (.glb) — alguns locais, não substitui todas ----------
-  let jabModel=null;
-  import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader:GLTFLoader2})=>{
-   new GLTFLoader2().load('modelos-3d/small-grafted-jabuticaba-tree/source/proprio__jaboticabeira-pequena.glb',gltf=>{
-    jabModel=gltf.scene;
-    const pos=[[-30,-35],[40,30],[-45,20],[15,-50],[-10,10]];
-    for(const[x,z]of pos){if(!freeSpace(x,z))continue;
-     const clone=jabModel.clone();clone.position.set(x,0,z);clone.scale.setScalar(.7);
-     clone.updateMatrixWorld();G.scene.add(clone);M.solids.push(clone);
-     M.colliders.push(new THREE.Box3().setFromObject(clone));}
-   });
-  });
-
-  // ---------- junta malhas por cor para otimização ----------
-  for(const c in parts){const g=parts[c].map(m=>m.geometry.toNonIndexed().applyMatrix4(m.matrixWorld)),out=new THREE.BufferGeometry();
-   for(const[k,n]of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(g.reduce((t,p)=>t+p.attributes[k].array.length,0));let i=0;
-    for(const p of g){a.set(p.attributes[k].array,i);i+=p.attributes[k].array.length;}out.setAttribute(k,new THREE.BufferAttribute(a,n));}
-   const big=new THREE.Mesh(out,mat(+c));big.castShadow=big.receiveShadow=true;big.visible=false;G.scene.add(big);M.meshes.push(big);}
  });
+ // junta malhas por cor para otimização
+ for(const c in parts){const g=parts[c].map(m=>m.geometry.toNonIndexed().applyMatrix4(m.matrixWorld)),out=new THREE.BufferGeometry();
+  for(const[k,n]of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(g.reduce((t,p)=>t+p.attributes[k].array.length,0));let i=0;
+   for(const p of g){a.set(p.attributes[k].array,i);i+=p.attributes[k].array.length;}out.setAttribute(k,new THREE.BufferAttribute(a,n));}
+  const big=new THREE.Mesh(out,mat(+c));big.castShadow=big.receiveShadow=true;big.visible=false;G.scene.add(big);M.meshes.push(big);}
+}
+
+// água nos rios/lagos (planos sobre o terreno)
+const waterMat=new THREE.MeshBasicMaterial({color:0x2aa7f0,transparent:true,opacity:.75});
+const rioH=new THREE.Mesh(new THREE.PlaneGeometry(220,22),waterMat);rioH.rotation.x=-Math.PI/2;rioH.position.set(0,-1.005,0);G.scene.add(rioH);
+const rioV=new THREE.Mesh(new THREE.PlaneGeometry(22,220),waterMat);rioV.rotation.x=-Math.PI/2;rioV.position.set(-14,-1.005,0);G.scene.add(rioV);
+for(const[x,z]of[[-45,-45],[45,45],[-45,45],[45,-45],[0,50],[50,0],[-50,0],[0,-50]]){
+ const lk=new THREE.Mesh(new THREE.CircleGeometry(8,16),waterMat);lk.rotation.x=-Math.PI/2;lk.position.set(x,-1.004,z);G.scene.add(lk);
+}
+
+// carregar .glb da ilha
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
+ new GLTFLoader().load(
+  'modelos-3d/ravento_island.glb',
+  gltf=>{
+   const root=gltf.scene;
+   root.position.set(0,0,0);
+   root.scale.setScalar(1);
+   root.updateMatrixWorld();
+   G.scene.add(root);
+   root.traverse(o=>{
+    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;M.solids.push(o);M.colliders.push(new THREE.Box3().setFromObject(o));}
+   });
+   islandLoaded=true;
+   buildIsland();
+  },
+  undefined,
+  err=>{console.warn('GLB ilha falhou, usando mapa procedural:',err);islandLoaded=true;buildIsland();}
+ );
 });
 
 // ---------- ativa/desativa mapa ----------
