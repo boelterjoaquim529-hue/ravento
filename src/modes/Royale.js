@@ -32,21 +32,23 @@ const heli=new THREE.Group(),part=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(B(w,h
 part(2.4,1.8,4.6,0,0,0,0x2c6fd6);part(.5,.5,4,0,.4,4,0x2c6fd6);part(.15,1.5,.8,0,1,5.8,0xf6c21a);const rotor=part(10,.08,.4,0,1.2,0,0x17191d);part(2,.5,.1,0,.2,-2.33,0x9fe8ff);
 heli.visible=false;G.scene.add(heli);
 // zona de tempestade (estilo Fortnite): fecha em alvos do minimapa, causa dano fora dela e pausa entre fechamentos
-const stormMesh=new THREE.Mesh(new THREE.RingGeometry(1,1.03,96),new THREE.MeshBasicMaterial({color:0x8a00ff,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}));
-stormMesh.rotation.x=-Math.PI/2;stormMesh.position.y=.06;stormMesh.visible=false;G.scene.add(stormMesh);
+const stormMesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,18,64),new THREE.MeshBasicMaterial({color:0x8a00ff,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));
+stormMesh.position.y=9;stormMesh.visible=false;G.scene.add(stormMesh);
 const Storm={cx:0,cz:0,r:110,tr:110,tcx:0,tcz:0,phase:'wait',t:30,dmg:1,stage:0,
  stages:[{r:100,wait:20,shrink:16,dmg:1},{r:65,wait:16,shrink:14,dmg:2},{r:40,wait:12,shrink:12,dmg:4},{r:20,wait:10,shrink:8,dmg:8}],
  init(){Storm.cx=0;Storm.cz=0;Storm.r=110;Storm.tr=110;Storm.tcx=0;Storm.tcz=0;Storm.stage=0;Storm.dmg=1;Storm.tick=0;Storm.phase='wait';Storm.t=30;stormMesh.visible=SurvivalMap.active;},
  update(dt){
    if(!SurvivalMap.active)return;
    if(state!==null){stormMesh.visible=false;return;}
-   stormMesh.visible=true;stormMesh.position.set(Storm.cx,.06,Storm.cz);stormMesh.scale.setScalar(Storm.r);
+   stormMesh.visible=true;stormMesh.position.set(Storm.cx,9,Storm.cz);stormMesh.scale.setScalar(Storm.r);
    Storm.t-=dt;
    if(Storm.phase==='wait'){if(Storm.t<=0)beginShrink();}
    else{const s=Storm.stages[Storm.stage];const k=1-Math.max(0,Storm.t/s.shrink),f=Storm.from;
     Storm.cx=(1-k)*f[0]+k*Storm.tcx;Storm.cz=(1-k)*f[1]+k*Storm.tcz;Storm.r=(1-k)*f[2]+k*Storm.tr;
     if(Storm.t<=0){Storm.cx=Storm.tcx;Storm.cz=Storm.tcz;Storm.r=Storm.tr;Storm.stage=Math.min(Storm.stage+1,Storm.stages.length-1);Storm.phase='wait';Storm.t=Storm.stages[Storm.stage].wait;}}
-   const d=Math.hypot(Player.pos.x-Storm.cx,Player.pos.z-Storm.cz);// dano uma vez por segundo, sem travar os outros sons
+   const d=Math.hypot(Player.pos.x-Storm.cx,Player.pos.z-Storm.cz),inside=d<Storm.r;
+    if(inside){G.scene.fog.color.set(0x6a00ff);G.scene.fog.near=18;G.scene.fog.far=48;const fx=$('stormfx');if(fx)fx.style.opacity=.35;}
+    else{G.scene.fog.color.set(0x8b8c8e);G.scene.fog.near=25;G.scene.fog.far=90;const fx=$('stormfx');if(fx)fx.style.opacity=0;}
    if(d>Storm.r&&(Storm.tick+=dt)>=1){Storm.tick=0;Enemies.hurt(Storm.dmg);}}
 };
 function beginShrink(){const s=Storm.stages[Storm.stage];Storm.tr=s.r;Storm.dmg=s.dmg;const a=Math.random()*6.283,dist=(Storm.r-s.r)*.5+Math.random()*(Storm.r-s.r)*.5;Storm.tcx=Storm.cx+Math.cos(a)*dist;Storm.tcz=Storm.cz+Math.sin(a)*dist;Storm.from=[Storm.cx,Storm.cz,Storm.r];Storm.phase='shrink';Storm.t=s.shrink;}
@@ -94,5 +96,6 @@ cv.onpointermove=e=>{const old=pts.get(e.pointerId);if(!old)return;const p=HUD.p
  if(other){zoom(Math.hypot(p.x-other.x,p.y-other.y)/(Math.hypot(old.x-other.x,old.y-other.y)||1));return;}
  const half=SurvivalMap.active?66:34,m=half*2/(cv.offsetWidth*view.k);view.x-=(p.x-old.x)*m;view.z-=(p.y-old.y)*m;draw();};
 cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);cv.onwheel=e=>zoom(e.deltaY<0?1.2:.83);
+const sfx=document.createElement('div');sfx.id='stormfx';sfx.style.cssText='position:fixed;inset:0;background:rgba(106,0,255,.25);pointer-events:none;z-index:999;opacity:0;transition:opacity .4s';$('app').appendChild(sfx);
 window.Royale={storm:Storm,jump,open,get state(){return state}};
 })();

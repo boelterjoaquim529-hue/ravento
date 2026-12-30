@@ -20,9 +20,13 @@ const W=[0xf2d06b,0x6fc3df,0xf29a76,0xeae3d2],R=[0xc0392b,0x2c4f8c,0x6b3f8f,0x2f
 const HOUSES=[[-45,-42],[-30,-40],[-45,-22],[-22,-14],[-44,22],[-30,30],[-20,44],[12,-44],[14,-24],[46,-40],[46,22],[14,28],[46,44],[-48,48]];
 HOUSES.forEach(([x,z],i)=>house(x,z,W[i%4],R[(i*3)%4]));
 const free=(x,z)=>Math.abs(x-30)>7&&Math.abs(x+8)>4&&Math.abs(z-8)>4&&!HOUSES.some(([a,b])=>Math.abs(x-a)<7&&Math.abs(z-b)<6);
+function tree(x,z){
+  const h=2.2+Math.random()*1.4;
+  box(x,0,z,.5,h,.5,0x5d4037);
+  for(const[r,y,c]of[[1.7,h+.5,0x2e7d32],[1.3,h+1.4,0x4caf50],[.9,h+2.3,0x66bb6a]])put(new THREE.ConeGeometry(r,2,8),c,x,y+1,z,false);}
 for(let i=0,n=0;i<600&&n<85;i++){const x=rnd()*116-58,z=rnd()*116-58;if(!free(x,z))continue;n++;
  if(n%6===0){box(x,0,z,2,1.1,1.6,0x8f96a0);continue;}
- box(x,0,z,.7,2.2,.7,0x7a4a28);for(const[r,y,c]of[[2,2.9,0x2f8f3f],[1.5,4,0x3fae4f],[.95,5,0x56c95f]])put(new THREE.ConeGeometry(r,1.7,7),c,x,y,z,false);}
+ tree(x,z);}
 for(const[x,z]of[[-58,-58],[58,58],[58,-58]]){put(new THREE.ConeGeometry(9,14,7),0x8f96a0,x*1.45,5,z*1.45,false);}
 // junta tudo em uma malha por cor, para rodar leve
 for(const c in parts){const g=parts[c].map(m=>m.geometry.toNonIndexed().applyMatrix4(m.matrixWorld)),out=new THREE.BufferGeometry();
