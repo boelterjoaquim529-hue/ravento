@@ -1,4 +1,5 @@
-// mapa da Sobrevivência: ilha 3D (.glb) com água, casinhas, árvores e loot
+// mapa da Sobrevivência: ilha com água, casinhas, árvores e loot
+// O mapa procedural SEMPRE é criado (chão sólido garantido). O .glb é bônus visual por cima.
 (()=>{
 const M={meshes:[],colliders:[],solids:[]},mats={},tex=G.test.meshes.find(m=>m.material.map)?.material.map;
 const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c,map:tex}));
@@ -25,34 +26,7 @@ function tree(x,z){
  box(x,0,z,.5,h,.5,0x5d4037,true);
  for(const[r,y,c]of[[1.7,h+.5,0x2e7d32],[1.3,h+1.4,0x4caf50],[.9,h+2.3,0x66bb6a]])put(new THREE.ConeGeometry(r,2,8),c,x,y+1,z,false);}
 
-// ---------- carregar mapa 3D da ilha (.glb) ----------
-let islandLoaded=false;
-function buildIsland(){
- // casinhas (cidadezinhas espalhadas)
- TOWNS.forEach(([x,z],i)=>house(x,z,W[i%4],R[(i*3)%4]));
- // árvores procedurais em locais livres
- let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- for(let i=0,n=0;i<900&&n<60;i++){const x=rnd()*220-110,z=rnd()*220-110;if(!freeSpace(x,z))continue;n++;tree(x,z);}
- // árvore jabuticaba (.glb) — alguns locais, não substitui todas
- let jabModel=null;
- import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader:GLTFLoader2})=>{
-  new GLTFLoader2().load('modelos-3d/small-grafted-jabuticaba-tree/source/proprio__jaboticabeira-pequena.glb',gltf=>{
-   jabModel=gltf.scene;
-   const pos=[[-30,-35],[40,30],[-45,20],[15,-50],[-10,10]];
-   for(const[x,z]of pos){if(!freeSpace(x,z))continue;
-    const clone=jabModel.clone();clone.position.set(x,0,z);clone.scale.setScalar(.7);
-    clone.updateMatrixWorld();G.scene.add(clone);M.solids.push(clone);
-    M.colliders.push(new THREE.Box3().setFromObject(clone));}
-  });
- });
- // junta malhas por cor para otimização
- for(const c in parts){const g=parts[c].map(m=>m.geometry.toNonIndexed().applyMatrix4(m.matrixWorld)),out=new THREE.BufferGeometry();
-  for(const[k,n]of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(g.reduce((t,p)=>t+p.attributes[k].array.length,0));let i=0;
-   for(const p of g){a.set(p.attributes[k].array,i);i+=p.attributes[k].array.length;}out.setAttribute(k,new THREE.BufferAttribute(a,n));}
-  const big=new THREE.Mesh(out,mat(+c));big.castShadow=big.receiveShadow=true;big.visible=false;G.scene.add(big);M.meshes.push(big);}
-}
-
-// água nos rios/lagos (planos sobre o terreno)
+// ---------- água nos rios/lagos (sobre o terreno) ----------
 const waterMat=new THREE.MeshBasicMaterial({color:0x2aa7f0,transparent:true,opacity:.75});
 const rioH=new THREE.Mesh(new THREE.PlaneGeometry(220,22),waterMat);rioH.rotation.x=-Math.PI/2;rioH.position.set(0,-1.005,0);G.scene.add(rioH);
 const rioV=new THREE.Mesh(new THREE.PlaneGeometry(22,220),waterMat);rioV.rotation.x=-Math.PI/2;rioV.position.set(-14,-1.005,0);G.scene.add(rioV);
@@ -60,8 +34,32 @@ for(const[x,z]of[[-45,-45],[45,45],[-45,45],[45,-45],[0,50],[50,0],[-50,0],[0,-5
  const lk=new THREE.Mesh(new THREE.CircleGeometry(8,16),waterMat);lk.rotation.x=-Math.PI/2;lk.position.set(x,-1.004,z);G.scene.add(lk);
 }
 
-// carregar .glb da ilha
-import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
+// ---------- mapa procedural SEMPRE criado ----------
+// casinhas (cidadezinhas espalhadas)
+TOWNS.forEach(([x,z],i)=>house(x,z,W[i%4],R[(i*3)%4]));
+// árvores procedurais em locais livres
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0,n=0;i<900&&n<60;i++){const x=rnd()*220-110,z=rnd()*220-110;if(!freeSpace(x,z))continue;n++;tree(x,z);}
+// árvore jabuticaba (.glb) — alguns locais, não substitui todas
+let jabModel=null;
+if(typeof GLTFLoader!=='undefined'){
+ new GLTFLoader().load('modelos-3d/small-grafted-jabuticaba-tree/source/proprio__jaboticabeira-pequena.glb',gltf=>{
+  jabModel=gltf.scene;
+  const pos=[[-30,-35],[40,30],[-45,20],[15,-50],[-10,10]];
+  for(const[x,z]of pos){if(!freeSpace(x,z))continue;
+   const clone=jabModel.clone();clone.position.set(x,0,z);clone.scale.setScalar(.7);
+   clone.updateMatrixWorld();G.scene.add(clone);M.solids.push(clone);
+   M.colliders.push(new THREE.Box3().setFromObject(clone));}
+ });
+}
+// junta malhas por cor para otimização (menos draw calls)
+for(const c in parts){const g=parts[c].map(m=>m.geometry.toNonIndexed().applyMatrix4(m.matrixWorld)),out=new THREE.BufferGeometry();
+ for(const[k,n]of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(g.reduce((t,p)=>t+p.attributes[k].array.length,0));let i=0;
+  for(const p of g){a.set(p.attributes[k].array,i);i+=p.attributes[k].array.length;}out.setAttribute(k,new THREE.BufferAttribute(a,n));}
+ const big=new THREE.Mesh(out,mat(+c));big.castShadow=big.receiveShadow=true;big.visible=false;G.scene.add(big);M.meshes.push(big);}
+
+// ---------- carregar .glb da ilha como bônus visual (não bloqueia o jogo) ----------
+if(typeof GLTFLoader!=='undefined'){
  new GLTFLoader().load(
   'modelos-3d/ravento_island.glb',
   gltf=>{
@@ -73,13 +71,11 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
    root.traverse(o=>{
     if(o.isMesh){o.castShadow=true;o.receiveShadow=true;M.solids.push(o);M.colliders.push(new THREE.Box3().setFromObject(o));}
    });
-   islandLoaded=true;
-   buildIsland();
   },
   undefined,
-  err=>{console.warn('GLB ilha falhou, usando mapa procedural:',err);islandLoaded=true;buildIsland();}
+  err=>{console.warn('GLB ilha não carregou (usando mapa procedural):',err);}
  );
-});
+}
 
 // ---------- ativa/desativa mapa ----------
 let active=false,bands=0,healing=0;const loot=[];
