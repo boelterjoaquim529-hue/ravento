@@ -52,7 +52,7 @@ function shoot(e,dt){const p=e.group.position,t=e.enemy,player=t==='player',to=p
  if((e.react-=dt)>0||(e.cd-=dt)>0)return;e.cd=Math.max(.3,w.rate*3)+Math.random()*.3;const d=p.distanceTo(to),near=p.distanceTo(Player.pos);
  if(near<40){const a=p.clone().setY(p.y+1.45),b=to.clone().setY(to.y+1.2);Weapons.line(a,player?b.add(new THREE.Vector3(.2,-.3,0)):b);Weapons.tr.material.opacity=.9;G.sound(w.snd,.12,.4*(1-near/40));}
  if(Math.random()>Math.max(.12,.68-d*.015-(player?Player.speed*.035:0)))return;const dmg=Math.min(55,w.dmg*w.pellets*.25)*RAR[e.r][2];
- if(player)Enemies.hurt(Math.round(dmg*.6));else{t.hp-=dmg*.5;t.angry=e;if(t.hp<=0&&!t.dead){t.dead=1.2;t.group.visible=near<75;}}}
+ if(player)Enemies.hurt(Math.round(dmg*.6));else{t.hp-=dmg*.5;t.angry=e;if(t.hp<=0&&!t.dead){Enemies.dropLoot(t);t.dead=1.2;t.group.visible=near<75;}}}
 function step(e,dt){const g=e.group,p=g.position,o=e.o;e.age+=dt;
  if(e.state==='heli'){p.set(-55+e.age*11,42,-5);g.visible=false;if(e.age>e.jumpAt){e.state='fall';o.vel.set(0,0,0);}return;}
  g.visible=p.distanceTo(Player.pos)<75;e.chute.visible=e.state==='fall';
